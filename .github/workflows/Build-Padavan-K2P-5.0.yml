@@ -27,6 +27,12 @@ jobs:
         cd /opt/rt-n56u/toolchain-mipsel
         sh dl_toolchain.sh
         mkdir -p /opt/images/
+    - name: Patch msd_lite for 3.4 toolchain
+      run: |
+          cd /opt/rt-n56u/trunk/user/msd_lite
+          make download_test
+          sed -i 's|return syscall(SYS_pidfd_open, pid, flags);|return (errno = ENOSYS, -1);|' \
+          msd_lite/src/liblcb/src/threadpool/threadpool.c
     - name: Build Firmware
       env:
         TNAME: K2P
